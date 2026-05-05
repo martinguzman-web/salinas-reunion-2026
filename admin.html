@@ -25,8 +25,26 @@
     <div class="tagline">Only collaborators on the GitHub repo can save changes.</div>
   </header>
 
+  <!-- 0. Password gate -->
+  <div id="lock-panel" class="panel">
+    <h2 class="section" style="margin-top: 0">Family password</h2>
+    <p class="help" style="margin-top: 0">
+      Enter the family password to access the score editor. Ask the reunion organizer if you don't have it.
+    </p>
+    <div class="row full">
+      <div>
+        <label>Password</label>
+        <input id="lock-password" type="password" autocomplete="current-password" placeholder="• • • • • • • • • •" />
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="btn-unlock">Unlock</button>
+    </div>
+    <div id="lock-status" class="status"></div>
+  </div>
+
   <!-- 1. Connect -->
-  <div id="connect-panel" class="panel">
+  <div id="connect-panel" class="panel" style="display: none">
     <h2 class="section" style="margin-top: 0">1. Connect to your scoreboard repo</h2>
     <p class="help">
       Your token stays in this browser only — never sent anywhere except GitHub. Want to know how to get one?
@@ -149,6 +167,11 @@
 </div>
 
 <script>
+  // Family password — convenience gate, not real security.
+  // Real security is the GitHub PAT + collaborator access required to save.
+  const FAMILY_PASSWORD = "Salinas2026.";
+  const SS_UNLOCK = "salinas_unlocked";
+
   const LS = {
     owner: "salinas_gh_owner",
     repo:  "salinas_gh_repo",
@@ -156,6 +179,38 @@
     token: "salinas_gh_token",
   };
   const $ = id => document.getElementById(id);
+
+  function unlockApp() {
+    document.getElementById("lock-panel").style.display = "none";
+    document.getElementById("connect-panel").style.display = "block";
+    sessionStorage.setItem(SS_UNLOCK, "1");
+  }
+
+  function tryUnlock() {
+    const v = $("lock-password").value;
+    const status = $("lock-status");
+    if (v === FAMILY_PASSWORD) {
+      status.className = "status ok";
+      status.textContent = "Unlocked. Welcome.";
+      setTimeout(unlockApp, 250);
+    } else {
+      status.className = "status err";
+      status.textContent = "Wrong password. Try again — or ask the reunion organizer.";
+      $("lock-password").select();
+    }
+  }
+
+  // If already unlocked this session, skip the gate
+  if (sessionStorage.getItem(SS_UNLOCK) === "1") {
+    unlockApp();
+  }
+
+  $("btn-unlock").onclick = tryUnlock;
+  $("lock-password").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); tryUnlock(); }
+  });
+  // autofocus
+  setTimeout(() => $("lock-password").focus(), 100);
 
   function loadSaved() {
     $("gh-owner").value  = localStorage.getItem(LS.owner)  || "";
