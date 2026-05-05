@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Salinas Reunion — Games Library</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <div class="brand">SALINAS REUNION · 2026</div>
+    <div class="nav-right">
+      <a href="index.html">Scoreboard</a>
+      <a href="games.html" class="active">Games</a>
+      <a href="signup.html">Sign up team</a>
+      <a href="admin.html">Score keeper</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow">Games Library</div>
+    <h1 class="title">38 Games. <span class="year">7 Categories.</span></h1>
+    <div class="tagline">Browse the full playbook. Pick the events for this year's tournament.</div>
+  </header>
+
+  <p class="help" style="text-align:center; max-width: 720px; margin: 0 auto 20px;">
+    The 12 games marked <span class="in-tournament" style="margin-top:0">In tournament</span> are the active events
+    on this year's scoreboard. Swap them out via the
+    <a href="admin.html">score keeper page</a> or by editing <code>scores.json</code> on GitHub.
+  </p>
+
+  <div class="cat-filter" id="cat-filter"></div>
+
+  <div class="games-grid" id="games-grid">
+    <div class="loading">Loading games…</div>
+  </div>
+
+  <footer class="page-foot">
+    Salinas Family Reunion 2026 ·
+    <a href="index.html">Scoreboard</a> ·
+    <a href="signup.html">Sign up team</a> ·
+    <a href="admin.html">Score keeper</a>
+  </footer>
+</div>
+
+<script>
+  const GAMES_URL  = "games.json";
+  const SCORES_URL = "scores.json";
+
+  async function loadAll() {
+    const [gamesRes, scoresRes] = await Promise.all([
+      fetch(GAMES_URL  + "?t=" + Date.now()),
+      fetch(SCORES_URL + "?t=" + Date.now()).catch(() => null),
+    ]);
+    const games  = await gamesRes.json();
+    const scores = scoresRes && scoresRes.ok ? await scoresRes.json() : { events: [] };
+    const activeIds = new Set(scores.events.map(e => e.id));
+    render(games, activeIds);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  let _games = null;
+  let _activeIds = new Set();
+  let _filter = "all";
+
+  function render(games, activeIds) {
+    _games = games;
+    _activeIds = activeIds;
+
+    // category filter buttons
+    const filter = document.getElementById("cat-filter");
+    filter.innerHTML = "";
+    const allBtn = makeFilterBtn("all", "All", null, games.games.length);
+    filter.appendChild(allBtn);
+    games.categories.forEach(c => {
+      const count = games.games.filter(g => g.cat === c.id).length;
+      filter.appendChild(makeFilterBtn(c.id, c.name, c.color, count, c.icon));
+    });
+
+    paint();
+  }
+
+  function makeFilterBtn(id, label, color, count, icon) {
+    const b = document.createElement("button");
+    b.dataset.cat = id;
+    b.innerHTML = `${icon ? icon + " " : ""}${esc(label)} <span style="opacity:0.7">${count}</span>`;
+    if (color) b.style.borderColor = color;
+    if (id === _filter) b.classList.add("active");
+    b.onclick = () => { _filter = id; paint(); };
+    return b;
+  }
+
+  function paint() {
+    document.querySelectorAll(".cat-filter button").forEach(b => {
+      b.classList.toggle("active", b.dataset.cat === _filter);
+    });
+    const list = _filter === "all"
+      ? _games.games
+      : _games.games.filter(g => g.cat === _filter);
+
+    const byCatColor = Object.fromEntries(_games.categories.map(c => [c.id, c]));
+
+    const grid = document.getElementById("games-grid");
+    if (!list.length) {
+      grid.innerHTML = `<div class="loading">No games in this category yet.</div>`;
+      return;
+    }
+    grid.innerHTML = list.map(g => {
+      const c = byCatColor[g.cat] || { name: g.cat, color: "#999", icon: "" };
+      const inTourney = _activeIds.has(g.id);
+      return `
+        <div class="game-card" style="border-left-color:${c.color}">
+          <div class="cat-badge" style="color:${c.color}">${c.icon ? c.icon + " " : ""}${esc(c.name)}</div>
+          <h3>${esc(g.name)}</h3>
+          <div class="blurb">${esc(g.blurb)}</div>
+          <div class="meta">
+            <div><strong>Time</strong></div><div>~${g.time_min} min</div>
+            <div><strong>Ages</strong></div><div>${esc(g.ages)}</div>
+            <div style="grid-column:1/-1"><strong>Equipment</strong> ${esc(g.equipment)}</div>
+          </div>
+          ${inTourney ? `<div class="in-tournament">★ In tournament</div>` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  loadAll().catch(e => {
+    document.getElementById("games-grid").innerHTML =
+      `<div class="error">Couldn't load games library.<br><small>${esc(e.message)}</small></div>`;
+  });
+</script>
+</body>
+</html>

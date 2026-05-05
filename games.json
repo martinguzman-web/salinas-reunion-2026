@@ -1,0 +1,60 @@
+{
+  "categories": [
+    { "id": "field",  "name": "Field & Relay",     "color": "#93311c", "icon": "🏃" },
+    { "id": "water",  "name": "Pond & Water",      "color": "#1f6f8b", "icon": "🛶" },
+    { "id": "lawn",   "name": "Lawn & Barn",       "color": "#7a5a2c", "icon": "🌾" },
+    { "id": "mental", "name": "Mental & Strategy", "color": "#5e3a76", "icon": "🧠" },
+    { "id": "talent", "name": "Talent & Stage",    "color": "#a4621a", "icon": "🎤" },
+    { "id": "eating", "name": "Eating & Silly",    "color": "#b75c2c", "icon": "🥧" },
+    { "id": "night",  "name": "Night & Bonfire",   "color": "#3a4a6b", "icon": "🔥" }
+  ],
+  "games": [
+    { "id": "three_legged",   "cat": "field",  "name": "Three-Legged Relay",            "time_min": 30, "ages": "All ages", "equipment": "Bandanas/rope, 50yd track", "blurb": "Mixed-generation pairs tied at the ankles. Loud, hilarious, and a great opener." },
+    { "id": "sack_race",      "cat": "field",  "name": "Burlap Sack Race",              "time_min": 20, "ages": "6+",       "equipment": "6 burlap sacks, 50yd track", "blurb": "Classic potato-sack hop. Run heats by age, finals open to all." },
+    { "id": "wheelbarrow",    "cat": "field",  "name": "Wheelbarrow Race",              "time_min": 20, "ages": "8+",       "equipment": "Open grass, no equipment", "blurb": "One person walks on hands while a partner holds their legs. Knee pads optional." },
+    { "id": "egg_spoon",      "cat": "field",  "name": "Egg & Spoon Race",              "time_min": 25, "ages": "All ages", "equipment": "12 eggs, 12 spoons", "blurb": "Carry an egg on a spoon to the finish. Drop = restart. Hard-boil if you don't want a mess." },
+    { "id": "obstacle",       "cat": "field",  "name": "Obstacle Course Relay",         "time_min": 45, "ages": "10+",      "equipment": "Cones, pool noodles, hula hoops, hay bale", "blurb": "Custom 6-station course: crawl through hay, weave cones, hop bales, swing on a rope." },
+    { "id": "tug_of_war",     "cat": "field",  "name": "Tug-of-War Bracket",            "time_min": 60, "ages": "12+",      "equipment": "50ft heavy rope, gloves, chalk line", "blurb": "Bracketed showdown. 6 per side. Dad gets pulled into the mud at least once." },
+    { "id": "egg_toss",       "cat": "field",  "name": "Egg Toss Showdown",             "time_min": 25, "ages": "All ages", "equipment": "3 dozen eggs, open field", "blurb": "Pairs toss a raw egg back and forth, stepping back after each catch. Last egg standing wins." },
+    { "id": "kickball",       "cat": "field",  "name": "Kickball Family Classic",       "time_min": 60, "ages": "All ages", "equipment": "Kickball, 4 bases, open field", "blurb": "Two teams play at a time, mixed-generation rosters. Kids under 10 get an automatic walk." },
+    { "id": "closing_relay",  "cat": "field",  "name": "Closing Relay (Marquee)",       "time_min": 60, "ages": "All ages", "equipment": "Sacks, wheelbarrow, donuts, rowboat, hay bales, water balloons, flag", "blurb": "The signature 8-leg relay across barn, pond, and field. Every team member runs a leg. Double points." },
+
+    { "id": "canoe_relay",    "cat": "water",  "name": "Canoe / Rowboat Relay",         "time_min": 45, "ages": "10+ w/ adult", "equipment": "2 boats, life jackets, buoy", "blurb": "2-person crews row to a buoy and back, tag the next crew. Capsizing earns legend status." },
+    { "id": "balloon_toss",   "cat": "water",  "name": "Water Balloon Toss",            "time_min": 25, "ages": "All ages", "equipment": "200 water balloons, hose", "blurb": "Pairs step further apart with each catch. Last balloon intact wins. Everyone gets soaked." },
+    { "id": "sponge_relay",   "cat": "water",  "name": "Sponge Brigade Relay",          "time_min": 30, "ages": "5+",       "equipment": "6 buckets, big sponges, water source", "blurb": "Relay water by sponge across 50yd. First team to fill their bucket wins." },
+    { "id": "capture_buoy",   "cat": "water",  "name": "Capture the Buoy",              "time_min": 60, "ages": "12+",      "equipment": "2 buoys, life jackets, pond zone", "blurb": "Capture-the-flag in the water. Two teams, two buoys, no contact. Strategic and athletic." },
+    { "id": "boat_build",     "cat": "water",  "name": "Cardboard Boat Race",           "time_min": 90, "ages": "All ages", "equipment": "Cardboard, duct tape, paddles, life jackets", "blurb": "Each team builds a boat from cardboard + duct tape and races it across the pond. Most sink. Glory." },
+    { "id": "slip_kickball",  "cat": "water",  "name": "Slip-n-Slide Kickball",         "time_min": 60, "ages": "8+",       "equipment": "Slip-n-slide, kickball, soap, water", "blurb": "Bases are slip-n-slides. You run, you slide, you score. Wear something washable." },
+
+    { "id": "cornhole",       "cat": "lawn",   "name": "Cornhole Bracket",              "time_min": 60, "ages": "10+",      "equipment": "Cornhole boards + 8 bags", "blurb": "Single-elimination 2-on-2. Race to 21. Standard scoring (3 in hole, 1 on board)." },
+    { "id": "horseshoes",     "cat": "lawn",   "name": "Horseshoes",                    "time_min": 45, "ages": "10+",      "equipment": "2 stakes, 4 horseshoes", "blurb": "Throw to the stake. Ringers worth 3, leaners 2, closer-than-opponent 1. Race to 21." },
+    { "id": "ladder_ball",    "cat": "lawn",   "name": "Ladder Ball",                   "time_min": 30, "ages": "8+",       "equipment": "Ladder ball set", "blurb": "Toss bolas at a 3-rung ladder. Top rung 3, middle 2, bottom 1. First to exactly 21 wins." },
+    { "id": "giant_jenga",    "cat": "lawn",   "name": "Giant Jenga Showdown",          "time_min": 30, "ages": "All ages", "equipment": "Giant Jenga set", "blurb": "Each team picks a champion. Last block standing without crashing wins. Suspense for days." },
+    { "id": "hay_bale_hurl",  "cat": "lawn",   "name": "Hay Bale Hurl",                 "time_min": 30, "ages": "12+",      "equipment": "3 small hay bales (~20lb), gloves", "blurb": "Strongman/strongwoman event. Best of 3 throws. Total team distance scored." },
+    { "id": "welly_wang",     "cat": "lawn",   "name": "Welly Wanging (Boot Toss)",     "time_min": 20, "ages": "All ages", "equipment": "1 rubber boot, measuring tape", "blurb": "British country tradition. Throw a Wellington boot for distance. Age-bracketed. Ridiculous." },
+
+    { "id": "trivia",         "cat": "mental", "name": "Family Trivia Showdown",        "time_min": 60, "ages": "All ages", "equipment": "Whiteboard, pre-written 30Q set", "blurb": "'Who Said It,' 'Old Photos,' 'Family Firsts.' Elders write the questions. Cousins fight." },
+    { "id": "jeopardy",       "cat": "mental", "name": "Family Jeopardy!",              "time_min": 45, "ages": "8+",       "equipment": "Slide deck or board, buzzers", "blurb": "Six categories built around your family. Daily Doubles. Final Jeopardy with a wager." },
+    { "id": "feud",           "cat": "mental", "name": "Family Survey Showdown",        "time_min": 45, "ages": "All ages", "equipment": "Survey sent ahead of time", "blurb": "Family Feud format. Survey 30 family members beforehand. 'Top 5 answers on the board.'" },
+    { "id": "scavenger",      "cat": "mental", "name": "Photo Scavenger Hunt",          "time_min": 60, "ages": "All ages", "equipment": "Clue list, phone camera per team", "blurb": "60 minutes to find/photograph 25 items: 'all four grandparents,' 'cousin in a tree,' etc." },
+    { "id": "charades",       "cat": "mental", "name": "Generation Charades",           "time_min": 45, "ages": "All ages", "equipment": "Index cards with prompts", "blurb": "Acting it out — but prompts span eras. Kids do 80s movies, grandparents do TikTok trends." },
+
+    { "id": "talent_show",    "cat": "talent", "name": "Family Talent Show",            "time_min": 90, "ages": "All ages", "equipment": "Mic + speaker, judges' table", "blurb": "Each team performs a 3-minute act. Skit, song, dance, magic. Three judges. Spirit Award decided here." },
+    { "id": "lip_sync",       "cat": "talent", "name": "Lip Sync Battle",               "time_min": 45, "ages": "All ages", "equipment": "Speaker, song picks", "blurb": "Each team picks a song, lip-syncs and performs. Costumes encouraged. Crowd vote." },
+    { "id": "karaoke",        "cat": "talent", "name": "Karaoke Showdown",              "time_min": 60, "ages": "All ages", "equipment": "Karaoke setup or YouTube backing tracks", "blurb": "Team picks a champion. Three songs each round. Judges score on guts as much as skill." },
+    { "id": "dance_off",      "cat": "talent", "name": "Generations Dance-Off",         "time_min": 45, "ages": "All ages", "equipment": "Speaker, open floor", "blurb": "Kids round, parents round, grandparents round, then a finale where everyone freestyles together." },
+    { "id": "roast",          "cat": "talent", "name": "Two-Minute Family Roast",       "time_min": 30, "ages": "13+",      "equipment": "Mic, willing target", "blurb": "One willing relative per night. 2-minute time limit. Keep it kind. Gag trophy for the winner." },
+
+    { "id": "seed_spit",      "cat": "eating", "name": "Watermelon Seed Spit",          "time_min": 20, "ages": "All ages", "equipment": "Sliced watermelon, measuring tape", "blurb": "Distance contest. Spit a seed as far as you can. Per-person scoring with age divisions." },
+    { "id": "donut_string",   "cat": "eating", "name": "Donut on a String",             "time_min": 20, "ages": "All ages", "equipment": "12 donuts, string, beam to hang from", "blurb": "Eat a hanging donut, no hands. Four players race at once. Glaze on the chin = no penalty." },
+    { "id": "pie_eating",     "cat": "eating", "name": "Pie Eating Contest",            "time_min": 20, "ages": "10+",      "equipment": "6 pies (whip cream, no nuts), bibs", "blurb": "Hands behind back. First to clear the plate wins. Have wipes ready. So many wipes." },
+    { "id": "cookie_face",    "cat": "eating", "name": "Cookie Face Race",              "time_min": 15, "ages": "All ages", "equipment": "1 cookie per player", "blurb": "Cookie on forehead. No hands. Move it to your mouth using only face muscles. The contortions are everything." },
+    { "id": "apple_bob",      "cat": "eating", "name": "Bobbing for Apples",            "time_min": 25, "ages": "5+",       "equipment": "Big tub, 30 apples, towels", "blurb": "Most apples grabbed in 30 seconds with teeth only. Hair-tie up the long-hairs first." },
+
+    { "id": "glow_tag",       "cat": "night",  "name": "Glow Tag",                      "time_min": 40, "ages": "8+",       "equipment": "Glow sticks (3 per person), open field", "blurb": "Tag in the dark. Players wear glow sticks; taggers carry one in each hand. Last lit player wins." },
+    { "id": "flash_ctf",      "cat": "night",  "name": "Flashlight Capture the Flag",   "time_min": 60, "ages": "10+",      "equipment": "Flashlights, 2 flags, glow boundary markers", "blurb": "Classic CTF after dark. Headlamps for safety. Hide-and-strategize through the trees." },
+    { "id": "ghost_story",    "cat": "night",  "name": "Ghost Story Competition",       "time_min": 60, "ages": "10+",      "equipment": "Bonfire, marshmallows, judging panel", "blurb": "Each team tells a 3-minute story. Judged on suspense, originality, ending. Kids vote 'spookiest.'" },
+    { "id": "smores",         "cat": "night",  "name": "S'mores Architect Challenge",   "time_min": 30, "ages": "All ages", "equipment": "Marshmallows, grahams, choc + mystery add-ons", "blurb": "Most creative s'more wins. Mystery box of weird add-ons (pretzels, fruit, peanut butter). Judged on taste + creativity." },
+    { "id": "constellations", "cat": "night",  "name": "Constellation Scavenger Hunt",  "time_min": 30, "ages": "8+",       "equipment": "Star chart, blanket per team", "blurb": "Find 8 constellations after dark. First team to identify all 8 wins. Teaches the kids the night sky." }
+  ]
+}

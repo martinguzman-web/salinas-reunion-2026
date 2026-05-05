@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Salinas Family Reunion 2026 — Live Scoreboard</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <div class="brand">SALINAS REUNION · 2026</div>
+    <div class="nav-right">
+      <a href="index.html" class="active">Scoreboard</a>
+      <a href="games.html">Games</a>
+      <a href="signup.html">Sign up team</a>
+      <a href="admin.html">Score keeper</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow">Live Scoreboard</div>
+    <h1 class="title" id="reunion-title">Salinas Reunion <span class="year">2026</span></h1>
+    <div class="tagline" id="tagline">Three days. Many teams. One trophy.</div>
+    <div class="live-stamp">
+      <span class="dot"></span>
+      <span>Updated <span id="last-updated">—</span></span>
+    </div>
+  </header>
+
+  <div id="content"><div class="loading">Loading scores…</div></div>
+
+  <footer class="page-foot">
+    Salinas Family Reunion 2026 ·
+    <a href="games.html">Games library</a> ·
+    <a href="signup.html">Sign up team</a> ·
+    <a href="admin.html">Score keeper</a>
+  </footer>
+</div>
+
+<script>
+  const SCORES_URL = "scores.json";
+  const REFRESH_MS = 30 * 1000;
+
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    try { return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); }
+    catch { return iso; }
+  }
+
+  function computeTotals(data) {
+    const totals = {};
+    data.teams.forEach(t => totals[t.id] = 0);
+    data.events.forEach(ev => {
+      Object.entries(ev.scores || {}).forEach(([tid, val]) => {
+        if (totals[tid] !== undefined) totals[tid] += Number(val) || 0;
+      });
+    });
+    Object.entries(data.bonuses || {}).forEach(([tid, val]) => {
+      if (totals[tid] !== undefined) totals[tid] += Number(val) || 0;
+    });
+    return totals;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  function render(data) {
+    document.getElementById("reunion-title").innerHTML =
+      escapeHtml(data.reunion_name) + (data.year ? ` <span class="year">${data.year}</span>` : "");
+    document.getElementById("tagline").textContent = data.tagline || "";
+    document.getElementById("last-updated").textContent = fmtDate(data.last_updated);
+
+    const totals = computeTotals(data);
+    const ranking = [...data.teams]
+      .map(t => ({ ...t, total: totals[t.id] || 0 }))
+      .sort((a, b) => b.total - a.total);
+
+    let html = "";
+
+    // Champion banner
+    if (data.champion_team) {
+      const champ = data.teams.find(t => t.id === data.champion_team);
+      if (champ) {
+        html += `
+          <div class="champion-banner">
+            <div class="label">★ Salinas Cup Champion ★</div>
+            <div class="name">${escapeHtml(champ.name)}</div>
+            <div class="sub">${champ.captain ? "Led by " + escapeHtml(champ.captain) : "Champions for the year"}</div>
+          </div>
+        `;
+      }
+    }
+
+    // No teams yet
+    if (ranking.length === 0) {
+      html += `<h2 class="section">No teams yet</h2>
+               <div class="panel">No teams have signed up. Be the first — <a href="signup.html">register your team</a>.</div>`;
+      document.getElementById("content").innerHTML = html;
+      return;
+    }
+
+    // Podium (top 3)
+    html += `<h2 class="section">Standings</h2>`;
+    if (ranking.length >= 3) {
+      const [first, second, third] = ranking;
+      html += `<div class="podium">`;
+      html += podiumCard(second, 2);
+      html += podiumCard(first,  1);
+      html += podiumCard(third,  3);
+      html += `</div>`;
+    } else if (ranking.length === 2) {
+      html += `<div class="podium" style="grid-template-columns: 1fr 1.2fr;">`;
+      html += podiumCard(ranking[1], 2);
+      html += podiumCard(ranking[0], 1);
+      html += `</div>`;
+    } else {
+      html += `<div class="podium" style="grid-template-columns: 1fr;">`;
+      html += podiumCard(ranking[0], 1);
+      html += `</div>`;
+    }
+
+    // Rest of the standings
+    if (ranking.length > 3) {
+      html += `<div class="standings">`;
+      ranking.slice(3).forEach((t, i) => {
+        const rank = i + 4;
+        html += `
+          <div class="standings-row">
+            <span class="rank-num">${rank}</span>
+            <span class="swatch" style="background:${t.color}"></span>
+            <div class="name-block">
+              <div class="team">${escapeHtml(t.name)}</div>
+              <div class="cap">${t.captain ? "Cap. " + escapeHtml(t.captain) : ""}</div>
+            </div>
+            <span class="pts">${t.total}</span>
+          </div>
+        `;
+      });
+      html += `</div>`;
+    }
+
+    // Score table — events as columns, teams as rows (scales for many teams)
+    html += `<h2 class="section">Event Scores</h2>`;
+    html += `<div class="table-wrap"><div class="table-scroll"><table>`;
+    html += `<thead><tr><th>Team</th>`;
+    data.events.forEach(ev => {
+      const day = ev.day ? ev.day.slice(0,3) : "";
+      const isMarquee = ev.multiplier && ev.multiplier > 1;
+      html += `<th title="${escapeHtml(ev.name)}${day ? ' — ' + day : ''}">${escapeHtml(ev.name)}${isMarquee ? `<div class="marquee">×${ev.multiplier}</div>` : ''}</th>`;
+    });
+    html += `<th>Bonus</th><th>Total</th></tr></thead><tbody>`;
+
+    // Compute event winners (highlight)
+    const eventMaxes = {};
+    data.events.forEach(ev => {
+      const vs = Object.values(ev.scores || {}).map(v => Number(v) || 0);
+      eventMaxes[ev.id] = vs.length ? Math.max(...vs) : 0;
+    });
+
+    ranking.forEach(t => {
+      html += `<tr><td class="team-cell"><span class="swatch" style="background:${t.color}"></span><span class="label">${escapeHtml(t.name)}</span></td>`;
+      data.events.forEach(ev => {
+        const val = Number((ev.scores || {})[t.id] || 0);
+        const isWinner = val > 0 && val === eventMaxes[ev.id];
+        html += `<td class="${isWinner ? "winner-cell" : ""}">${val || ""}</td>`;
+      });
+      const bonus = Number((data.bonuses || {})[t.id] || 0);
+      html += `<td>${bonus || ""}</td>`;
+      html += `<td><strong style="color:var(--primary-deep);">${t.total}</strong></td>`;
+      html += `</tr>`;
+    });
+
+    html += `</tbody></table></div></div>`;
+
+    document.getElementById("content").innerHTML = html;
+  }
+
+  function podiumCard(t, place) {
+    return `
+      <div class="podium-card p${place}">
+        <div class="medal">${place === 1 ? "★" : place === 2 ? "✦" : "✧"}</div>
+        <div class="place">${place === 1 ? "1st place" : place === 2 ? "2nd place" : "3rd place"}</div>
+        <div class="team-name">${escapeHtml(t.name)}</div>
+        <div class="captain">${t.captain ? "Cap. " + escapeHtml(t.captain) : ""}</div>
+        <div class="stripe" style="background:${t.color}"></div>
+        <div class="points">${t.total}</div>
+        <div class="points-label">Points</div>
+      </div>
+    `;
+  }
+
+  async function load() {
+    try {
+      const res = await fetch(SCORES_URL + "?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      render(data);
+    } catch (e) {
+      document.getElementById("content").innerHTML =
+        `<div class="error">Couldn't load scores. Make sure scores.json exists in the repo root.<br><small>${escapeHtml(e.message)}</small></div>`;
+    }
+  }
+
+  load();
+  setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>

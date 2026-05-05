@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Salinas Reunion — Sign Up Your Team</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <div class="brand">SALINAS REUNION · 2026</div>
+    <div class="nav-right">
+      <a href="index.html">Scoreboard</a>
+      <a href="games.html">Games</a>
+      <a href="signup.html" class="active">Sign up team</a>
+      <a href="admin.html">Score keeper</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow">Team Registration</div>
+    <h1 class="title">Sign Up <span class="year">Your Team</span></h1>
+    <div class="tagline">Pick a captain, pick a color, pick your people.</div>
+  </header>
+
+  <div class="signup-summary" id="summary">
+    <div class="stat"><strong id="stat-current">—</strong><span class="lbl">Teams signed up</span></div>
+    <div class="stat"><strong id="stat-max">—</strong><span class="lbl">Max teams this year</span></div>
+    <div class="stat"><strong id="stat-deadline">—</strong><span class="lbl">Spots remaining</span></div>
+  </div>
+
+  <div id="config-warn" class="status info" style="display:none">
+    Heads up — the organizer hasn't set their email or signup backend yet. Once they do, this form will work end-to-end.
+  </div>
+
+  <div class="panel">
+    <h2 class="section">Tell us about your team</h2>
+    <form id="signup-form" novalidate>
+
+      <div class="row">
+        <div>
+          <label>Team name <span style="color:var(--primary)">*</span></label>
+          <input type="text" name="team_name" required placeholder="e.g. The Mighty Mariposas" />
+        </div>
+        <div>
+          <label>Captain's full name <span style="color:var(--primary)">*</span></label>
+          <input type="text" name="captain_name" required placeholder="e.g. Lupita Salinas-García" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Captain email <span style="color:var(--primary)">*</span></label>
+          <input type="email" name="captain_email" required placeholder="captain@email.com" />
+        </div>
+        <div>
+          <label>Captain phone</label>
+          <input type="text" name="captain_phone" placeholder="(optional)" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>How many on your team?</label>
+          <select name="team_size">
+            <option>2–3</option>
+            <option selected>4–5</option>
+            <option>6–7</option>
+            <option>8–10</option>
+            <option>10+</option>
+          </select>
+        </div>
+        <div>
+          <label>Family branch (optional)</label>
+          <input type="text" name="branch" placeholder="e.g. Tía Rosa's branch" />
+        </div>
+      </div>
+
+      <div class="row full">
+        <div>
+          <label>Pick a team color</label>
+          <div id="color-grid" class="color-grid"></div>
+          <input type="hidden" name="team_color" />
+          <div class="help" id="color-help">Pick one. Greyed-out colors are already taken.</div>
+        </div>
+      </div>
+
+      <div class="row full">
+        <div>
+          <label>Members (one per line, optional)</label>
+          <textarea name="members" placeholder="Lupita G. (captain)&#10;Diego G.&#10;Mariana C.&#10;…"></textarea>
+        </div>
+      </div>
+
+      <div class="row full">
+        <div>
+          <label>Anything else? (optional)</label>
+          <textarea name="notes" placeholder="Allergies, mobility needs, the cousin you definitely don't want on your team, etc."></textarea>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn gold" type="submit">Submit team registration</button>
+        <a href="index.html" class="btn secondary" style="text-decoration:none; display:inline-block;">Back to scoreboard</a>
+      </div>
+
+      <div id="form-status" class="status"></div>
+    </form>
+  </div>
+
+  <div class="panel" style="background: rgba(245,231,196,0.95);">
+    <h2 class="section" style="font-size: 20px;">What happens after I sign up?</h2>
+    <p style="margin: 0 0 8px;">The organizer reviews submissions and adds approved teams to the official scoreboard. You'll get a confirmation email with your team color, draft instructions, and the Friday opening-ceremony details.</p>
+    <p class="help" style="margin: 0;">If the team you wanted is already taken or you need to change your color, just email the organizer back.</p>
+  </div>
+
+  <footer class="page-foot">
+    Salinas Family Reunion 2026 ·
+    <a href="index.html">Scoreboard</a> ·
+    <a href="games.html">Games library</a>
+  </footer>
+</div>
+
+<script>
+  const SCORES_URL = "scores.json";
+  let SETTINGS = null, TEAMS = [], PALETTE = [];
+
+  async function loadConfig() {
+    const res = await fetch(SCORES_URL + "?t=" + Date.now());
+    if (!res.ok) throw new Error("Couldn't load configuration");
+    const data = await res.json();
+    SETTINGS = data.settings || {};
+    TEAMS    = data.teams || [];
+    PALETTE  = (SETTINGS.color_palette || []).slice();
+
+    // Summary
+    document.getElementById("stat-current").textContent = TEAMS.length;
+    document.getElementById("stat-max").textContent     = SETTINGS.max_teams || "—";
+    const remaining = (SETTINGS.max_teams || 0) - TEAMS.length;
+    document.getElementById("stat-deadline").textContent = remaining > 0 ? remaining : "Full";
+
+    // Warn if backend not configured
+    const warn = document.getElementById("config-warn");
+    const method = SETTINGS.signup_method || "mailto";
+    const cfgOk =
+      (method === "mailto"     && SETTINGS.organizer_email) ||
+      (method === "googleform" && SETTINGS.googleform_url) ||
+      (method === "formspree"  && SETTINGS.formspree_url);
+    if (!cfgOk) warn.style.display = "block";
+
+    renderColorGrid();
+  }
+
+  function renderColorGrid() {
+    const usedHexes = new Set(TEAMS.map(t => (t.color || "").toUpperCase()));
+    const grid = document.getElementById("color-grid");
+    grid.innerHTML = "";
+    PALETTE.forEach(c => {
+      const taken = usedHexes.has(c.hex.toUpperCase());
+      const el = document.createElement("div");
+      el.className = "color-swatch";
+      el.style.background = c.hex;
+      el.title = c.name;
+      if (taken) {
+        el.style.opacity = 0.25;
+        el.style.cursor  = "not-allowed";
+      } else {
+        el.onclick = () => {
+          document.querySelectorAll(".color-swatch.selected").forEach(s => s.classList.remove("selected"));
+          el.classList.add("selected");
+          document.querySelector('input[name="team_color"]').value = c.hex;
+          document.getElementById("color-help").textContent = "Selected: " + c.name + "  (" + c.hex + ")";
+        };
+      }
+      grid.appendChild(el);
+    });
+  }
+
+  function setStatus(msg, kind="info") {
+    const s = document.getElementById("form-status");
+    s.className = "status " + kind;
+    s.textContent = msg;
+  }
+
+  async function submitForm(payload) {
+    const method = SETTINGS.signup_method || "mailto";
+
+    if (method === "googleform" && SETTINGS.googleform_url) {
+      // Open the Google Form in a new tab — Google doesn't allow direct programmatic POST cleanly
+      window.open(SETTINGS.googleform_url, "_blank");
+      setStatus("Opening Google Form in a new tab. Fill it in there to complete your registration.", "info");
+      return;
+    }
+
+    if (method === "formspree" && SETTINGS.formspree_url) {
+      const res = await fetch(SETTINGS.formspree_url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error("Formspree responded " + res.status);
+      setStatus("Submitted! The organizer will email a confirmation soon.", "ok");
+      document.getElementById("signup-form").reset();
+      renderColorGrid();
+      return;
+    }
+
+    // Default: mailto with prefilled body
+    const to = SETTINGS.organizer_email || "";
+    const subject = `[Salinas Reunion 2026] Team signup: ${payload.team_name}`;
+    const body =
+      `Team: ${payload.team_name}\n` +
+      `Captain: ${payload.captain_name}\n` +
+      `Email: ${payload.captain_email}\n` +
+      `Phone: ${payload.captain_phone || "—"}\n` +
+      `Branch: ${payload.branch || "—"}\n` +
+      `Size: ${payload.team_size}\n` +
+      `Color: ${payload.team_color || "(not chosen)"}\n` +
+      `\nMembers:\n${payload.members || "(not provided)"}\n` +
+      `\nNotes:\n${payload.notes || "(none)"}\n`;
+    const url = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = url;
+    setStatus("Your email app should open with the registration prefilled — hit send to finish.", "info");
+  }
+
+  document.getElementById("signup-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const payload = Object.fromEntries(fd.entries());
+
+    if (!payload.team_name || !payload.captain_name || !payload.captain_email) {
+      setStatus("Team name, captain name, and email are required.", "err");
+      return;
+    }
+    if (!payload.team_color) {
+      setStatus("Pick a team color first — the swatches above.", "err");
+      return;
+    }
+
+    setStatus("Submitting…", "info");
+    try {
+      await submitForm(payload);
+    } catch (err) {
+      setStatus("Submission failed: " + err.message, "err");
+    }
+  });
+
+  loadConfig().catch(e => {
+    setStatus("Couldn't load configuration. " + e.message, "err");
+  });
+</script>
+</body>
+</html>

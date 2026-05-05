@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Salinas Reunion — Score Keeper</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <div class="brand">SALINAS REUNION · 2026</div>
+    <div class="nav-right">
+      <a href="index.html">Scoreboard</a>
+      <a href="games.html">Games</a>
+      <a href="signup.html">Sign up team</a>
+      <a href="admin.html" class="active">Score keeper</a>
+    </div>
+  </nav>
+
+  <header class="hero" style="padding: 22px 16px;">
+    <div class="eyebrow">Score Keeper Sign-In</div>
+    <h1 class="title" style="font-size: clamp(28px, 4.5vw, 44px);">Update the Scoreboard</h1>
+    <div class="tagline">Only collaborators on the GitHub repo can save changes.</div>
+  </header>
+
+  <!-- 1. Connect -->
+  <div id="connect-panel" class="panel">
+    <h2 class="section" style="margin-top: 0">1. Connect to your scoreboard repo</h2>
+    <p class="help">
+      Your token stays in this browser only — never sent anywhere except GitHub. Want to know how to get one?
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a fine-grained token here</a>
+      with <strong>Contents: Read &amp; write</strong> on this repo only.
+    </p>
+    <div class="row">
+      <div>
+        <label>GitHub username / org</label>
+        <input id="gh-owner" type="text" placeholder="e.g. salinas-family" />
+      </div>
+      <div>
+        <label>Repository name</label>
+        <input id="gh-repo" type="text" placeholder="e.g. reunion-scoreboard" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Branch</label>
+        <input id="gh-branch" type="text" value="main" />
+      </div>
+      <div>
+        <label>Personal access token</label>
+        <input id="gh-token" type="password" placeholder="github_pat_…" autocomplete="off" />
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="btn-connect">Connect</button>
+      <button class="btn secondary" id="btn-forget">Forget saved token</button>
+    </div>
+    <div id="connect-status" class="status"></div>
+  </div>
+
+  <!-- 2. Editor -->
+  <div id="editor" style="display:none">
+
+    <div class="panel" style="background: #fff8da;">
+      <strong>Quick scoring helper:</strong> hit
+      <em>Auto-fill from places</em> on each event and tap each team's place — standard
+      <code>10 / 7 / 5 / 3 / 2 / 1</code> points fill in. Marquee events are doubled automatically.
+    </div>
+
+    <h2 class="section">Sign-up Settings</h2>
+    <div class="panel">
+      <p class="help" style="margin-top:0">Configure how the public <a href="signup.html">team signup page</a> sends submissions. Pick one method below.</p>
+      <div class="row">
+        <div>
+          <label>Signup method</label>
+          <select id="settings-signup-method">
+            <option value="mailto">Email (mailto link)</option>
+            <option value="googleform">Google Form (link out)</option>
+            <option value="formspree">Formspree / Basin (POST)</option>
+          </select>
+        </div>
+        <div>
+          <label>Max teams</label>
+          <input type="number" id="settings-max-teams" min="2" max="60" />
+        </div>
+      </div>
+      <div class="row full">
+        <div>
+          <label>Organizer email (for mailto: method)</label>
+          <input type="email" id="settings-organizer-email" placeholder="organizer@email.com" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Google Form URL</label>
+          <input type="text" id="settings-googleform-url" placeholder="https://forms.gle/…" />
+        </div>
+        <div>
+          <label>Formspree / Basin endpoint URL</label>
+          <input type="text" id="settings-formspree-url" placeholder="https://formspree.io/f/…" />
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section">Teams &amp; Captains</h2>
+    <div class="toolbar" style="margin-bottom: 8px;">
+      <button class="btn secondary" id="btn-add-team" type="button">+ Add team</button>
+      <button class="btn secondary" id="btn-remove-team" type="button">− Remove last team</button>
+      <span class="help" style="margin: 0;">Add as many as you need. The scoreboard scales automatically.</span>
+    </div>
+    <div id="teams-editor" class="panel"></div>
+
+    <h2 class="section">Event Scores</h2>
+    <div id="events-editor"></div>
+
+    <h2 class="section">Bonuses &amp; Champion</h2>
+    <div class="row">
+      <div class="panel">
+        <label>Bonus points per team</label>
+        <div id="bonuses-editor" class="score-grid"></div>
+        <div class="help" style="margin-top: 10px;">For Spirit Award (+5), Kid MVP (+3), Grandparent Glory (+5), etc.</div>
+      </div>
+      <div class="panel">
+        <label>Declare overall champion</label>
+        <select id="champion-select"></select>
+        <div class="help" style="margin-top: 10px;">Set this once at the end of the reunion. It posts a banner on the public page.</div>
+      </div>
+    </div>
+
+    <div class="toolbar sticky-save">
+      <button class="btn" id="btn-save">💾 Save to GitHub</button>
+      <button class="btn secondary" id="btn-reload">Reload from GitHub</button>
+      <span id="save-status"></span>
+    </div>
+
+    <details>
+      <summary>Advanced — edit raw JSON</summary>
+      <textarea id="raw-json" style="height: 320px; font-family: 'Special Elite', monospace; font-size: 12px;"></textarea>
+      <div class="toolbar"><button class="btn secondary" id="btn-apply-raw">Apply raw JSON to form</button></div>
+    </details>
+
+  </div>
+
+  <footer class="page-foot">
+    Salinas Family Reunion 2026 · <a href="index.html">Public scoreboard</a> · <a href="games.html">Games library</a>
+  </footer>
+</div>
+
+<script>
+  const LS = {
+    owner: "salinas_gh_owner",
+    repo:  "salinas_gh_repo",
+    branch:"salinas_gh_branch",
+    token: "salinas_gh_token",
+  };
+  const $ = id => document.getElementById(id);
+
+  function loadSaved() {
+    $("gh-owner").value  = localStorage.getItem(LS.owner)  || "";
+    $("gh-repo").value   = localStorage.getItem(LS.repo)   || "";
+    $("gh-branch").value = localStorage.getItem(LS.branch) || "main";
+    $("gh-token").value  = localStorage.getItem(LS.token)  || "";
+  }
+  loadSaved();
+
+  function setStatus(el, msg, kind="info") {
+    el.className = "status " + kind;
+    el.textContent = msg;
+  }
+
+  $("btn-forget").onclick = () => {
+    [LS.owner, LS.repo, LS.branch, LS.token].forEach(k => localStorage.removeItem(k));
+    loadSaved();
+    setStatus($("connect-status"), "Cleared saved settings on this device.", "info");
+  };
+
+  let state = { data: null, sha: null };
+
+  async function gh(path, opts={}) {
+    const owner  = $("gh-owner").value.trim();
+    const repo   = $("gh-repo").value.trim();
+    const token  = $("gh-token").value.trim();
+    if (!owner || !repo || !token) throw new Error("Missing owner/repo/token.");
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}${path}`, {
+      ...opts,
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json",
+        ...(opts.headers||{}),
+      },
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(`GitHub ${res.status}: ${txt.slice(0,200)}`);
+    }
+    return res.json();
+  }
+
+  async function loadFromGitHub() {
+    const branch = $("gh-branch").value.trim() || "main";
+    const file = await gh(`/contents/scores.json?ref=${encodeURIComponent(branch)}`);
+    const json = JSON.parse(decodeBase64(file.content));
+    state.data = json;
+    state.sha  = file.sha;
+    return json;
+  }
+
+  async function saveToGitHub(newData) {
+    const branch = $("gh-branch").value.trim() || "main";
+    newData.last_updated = new Date().toISOString();
+    const body = {
+      message: `Update scores (${new Date().toLocaleString()})`,
+      content: encodeBase64(JSON.stringify(newData, null, 2) + "\n"),
+      sha: state.sha,
+      branch,
+    };
+    const res = await gh(`/contents/scores.json`, { method: "PUT", body: JSON.stringify(body) });
+    state.sha = res.content.sha;
+    state.data = newData;
+    return res;
+  }
+
+  function encodeBase64(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function decodeBase64(b64) { return decodeURIComponent(escape(atob(b64.replace(/\s/g, "")))); }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  function renderEditor(data) {
+    // settings
+    const s = data.settings = data.settings || {};
+    $("settings-signup-method").value     = s.signup_method   || "mailto";
+    $("settings-max-teams").value         = s.max_teams       || 24;
+    $("settings-organizer-email").value   = s.organizer_email || "";
+    $("settings-googleform-url").value    = s.googleform_url  || "";
+    $("settings-formspree-url").value     = s.formspree_url   || "";
+
+    // teams
+    const te = $("teams-editor");
+    te.innerHTML = data.teams.map((t, i) => `
+      <div class="row" data-team-row="${t.id}">
+        <div>
+          <label>Team ${i+1} name</label>
+          <input data-kind="team-name" data-id="${t.id}" value="${esc(t.name)}" type="text" />
+        </div>
+        <div>
+          <label>Captain</label>
+          <input data-kind="team-captain" data-id="${t.id}" value="${esc(t.captain||"")}" type="text" />
+        </div>
+        <div style="grid-column: 1 / -1; display: flex; gap: 12px; align-items: center;">
+          <label style="margin: 0;">Color</label>
+          <input data-kind="team-color" data-id="${t.id}" value="${esc(t.color||"#888")}" type="color" style="width: 50px; height: 30px; padding: 0; cursor: pointer;" />
+          <span class="help" style="margin: 0;">${esc(t.color || "")}</span>
+        </div>
+      </div>
+    `).join("");
+
+    // events
+    $("events-editor").innerHTML = data.events.map(ev => `
+      <div class="event-card" data-event="${ev.id}">
+        <div class="event-head">
+          <h3>${esc(ev.name)}${ev.multiplier > 1 ? `<span class="marquee-tag">×${ev.multiplier} marquee</span>` : ""}</h3>
+          <div class="meta">${esc(ev.day || "")}</div>
+        </div>
+        <div class="toolbar" style="margin: 0 0 10px;">
+          <button type="button" class="btn secondary fill-places" data-event="${ev.id}">Auto-fill from places</button>
+        </div>
+        <div class="place-picker" id="places-${ev.id}"></div>
+        <div class="score-grid">
+          ${data.teams.map(t => `
+            <div class="field">
+              <span class="swatch" style="background:${t.color}"></span>
+              <span class="lbl">${esc(t.name)}</span>
+              <input data-kind="event-score" data-event="${ev.id}" data-team="${t.id}" type="number" min="0" step="1" value="${Number(ev.scores[t.id]||0)}" />
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    // wire fill-places
+    document.querySelectorAll(".fill-places").forEach(btn => {
+      btn.onclick = (e) => {
+        const eid = e.currentTarget.dataset.event;
+        const picker = document.getElementById("places-" + eid);
+        const ev = state.data.events.find(x => x.id === eid);
+        const mult = ev.multiplier || 1;
+        const scale = [10,7,5,3,2,1].map(v => v*mult);
+        picker.style.display = picker.style.display === "flex" ? "none" : "flex";
+        picker.innerHTML = "";
+        state.data.teams.forEach(t => {
+          const wrap = document.createElement("div");
+          wrap.className = "row-pick";
+          wrap.innerHTML =
+            `<span class="swatch" style="display:inline-block; width:12px; height:12px; border-radius:2px; background:${t.color}"></span>
+             <span class="lbl">${esc(t.name)}</span>`;
+          [1,2,3,4,5,6].forEach(place => {
+            const pb = document.createElement("button");
+            pb.type = "button";
+            pb.className = "place-btn";
+            pb.textContent = place + (place===1?"st":place===2?"nd":place===3?"rd":"th");
+            pb.title = `${scale[place-1]} pts`;
+            pb.onclick = () => {
+              const inp = document.querySelector(`input[data-kind="event-score"][data-event="${eid}"][data-team="${t.id}"]`);
+              if (inp) inp.value = scale[place-1];
+            };
+            wrap.appendChild(pb);
+          });
+          picker.appendChild(wrap);
+        });
+      };
+    });
+
+    // bonuses
+    $("bonuses-editor").innerHTML = data.teams.map(t => `
+      <div class="field">
+        <span class="swatch" style="background:${t.color}"></span>
+        <span class="lbl">${esc(t.name)}</span>
+        <input data-kind="bonus" data-team="${t.id}" type="number" min="0" step="1" value="${Number((data.bonuses||{})[t.id]||0)}" />
+      </div>
+    `).join("");
+
+    // champion
+    $("champion-select").innerHTML = `<option value="">— not declared —</option>` + data.teams.map(t => `
+      <option value="${t.id}" ${data.champion_team===t.id?"selected":""}>${esc(t.name)}</option>
+    `).join("");
+
+    $("raw-json").value = JSON.stringify(data, null, 2);
+  }
+
+  function readForm() {
+    const data = JSON.parse(JSON.stringify(state.data));
+    document.querySelectorAll('input[data-kind="team-name"]').forEach(inp => {
+      const team = data.teams.find(t => t.id === inp.dataset.id);
+      if (team) team.name = inp.value;
+    });
+    document.querySelectorAll('input[data-kind="team-captain"]').forEach(inp => {
+      const team = data.teams.find(t => t.id === inp.dataset.id);
+      if (team) team.captain = inp.value;
+    });
+    document.querySelectorAll('input[data-kind="team-color"]').forEach(inp => {
+      const team = data.teams.find(t => t.id === inp.dataset.id);
+      if (team) team.color = inp.value;
+    });
+    document.querySelectorAll('input[data-kind="event-score"]').forEach(inp => {
+      const ev = data.events.find(e => e.id === inp.dataset.event);
+      if (ev) ev.scores[inp.dataset.team] = Number(inp.value) || 0;
+    });
+    document.querySelectorAll('input[data-kind="bonus"]').forEach(inp => {
+      data.bonuses = data.bonuses || {};
+      data.bonuses[inp.dataset.team] = Number(inp.value) || 0;
+    });
+    data.champion_team = $("champion-select").value || null;
+
+    // settings
+    data.settings = data.settings || {};
+    data.settings.signup_method   = $("settings-signup-method").value;
+    data.settings.max_teams       = Number($("settings-max-teams").value) || 24;
+    data.settings.organizer_email = $("settings-organizer-email").value.trim();
+    data.settings.googleform_url  = $("settings-googleform-url").value.trim();
+    data.settings.formspree_url   = $("settings-formspree-url").value.trim();
+    return data;
+  }
+
+  function freshTeamId(existing) {
+    let n = existing.length + 1;
+    while (existing.find(t => t.id === "team_" + n)) n++;
+    return "team_" + n;
+  }
+
+  $("btn-add-team").onclick = () => {
+    if (!state.data) { setStatus($("save-status"), "Connect first.", "err"); return; }
+    const data = readForm();
+    const id = freshTeamId(data.teams);
+    const palette = (data.settings && data.settings.color_palette) || [{ hex: "#888", name: "Gray" }];
+    const usedHex = new Set(data.teams.map(t => (t.color||"").toLowerCase()));
+    const next = palette.find(c => !usedHex.has(c.hex.toLowerCase())) || palette[0];
+    data.teams.push({ id, name: `Team ${data.teams.length + 1}`, color: next.hex, captain: "" });
+    // ensure all events have a slot for this team
+    data.events.forEach(ev => { ev.scores = ev.scores || {}; ev.scores[id] = 0; });
+    data.bonuses = data.bonuses || {}; data.bonuses[id] = 0;
+    state.data = data;
+    renderEditor(data);
+    setStatus($("save-status"), "Team added — click Save when ready.", "info");
+  };
+
+  $("btn-remove-team").onclick = () => {
+    if (!state.data) { setStatus($("save-status"), "Connect first.", "err"); return; }
+    const data = readForm();
+    if (data.teams.length <= 2) {
+      setStatus($("save-status"), "Need at least 2 teams.", "err");
+      return;
+    }
+    const removed = data.teams.pop();
+    data.events.forEach(ev => { if (ev.scores) delete ev.scores[removed.id]; });
+    if (data.bonuses) delete data.bonuses[removed.id];
+    if (data.champion_team === removed.id) data.champion_team = null;
+    state.data = data;
+    renderEditor(data);
+    setStatus($("save-status"), `Removed "${removed.name}" — click Save when ready.`, "info");
+  };
+
+  $("btn-connect").onclick = async () => {
+    setStatus($("connect-status"), "Connecting…", "info");
+    try {
+      localStorage.setItem(LS.owner, $("gh-owner").value.trim());
+      localStorage.setItem(LS.repo,  $("gh-repo").value.trim());
+      localStorage.setItem(LS.branch,$("gh-branch").value.trim() || "main");
+      localStorage.setItem(LS.token, $("gh-token").value.trim());
+      await loadFromGitHub();
+      renderEditor(state.data);
+      $("editor").style.display = "block";
+      setStatus($("connect-status"),
+        `Connected. Loaded scores.json (${state.data.events.length} events, ${state.data.teams.length} teams).`,
+        "ok");
+    } catch (e) {
+      setStatus($("connect-status"), "Couldn't connect: " + e.message, "err");
+    }
+  };
+
+  $("btn-reload").onclick = async () => {
+    setStatus($("save-status"), "Reloading…", "info");
+    try {
+      await loadFromGitHub();
+      renderEditor(state.data);
+      setStatus($("save-status"), "Reloaded latest from GitHub.", "ok");
+    } catch (e) {
+      setStatus($("save-status"), "Reload failed: " + e.message, "err");
+    }
+  };
+
+  $("btn-save").onclick = async () => {
+    setStatus($("save-status"), "Saving…", "info");
+    try {
+      const newData = readForm();
+      await saveToGitHub(newData);
+      setStatus($("save-status"), "Saved! Public page will refresh within 30 seconds.", "ok");
+    } catch (e) {
+      setStatus($("save-status"), "Save failed: " + e.message, "err");
+    }
+  };
+
+  $("btn-apply-raw").onclick = () => {
+    try {
+      const parsed = JSON.parse($("raw-json").value);
+      state.data = parsed;
+      renderEditor(parsed);
+      setStatus($("save-status"), "Applied raw JSON. Click Save to commit.", "info");
+    } catch (e) {
+      setStatus($("save-status"), "Invalid JSON: " + e.message, "err");
+    }
+  };
+</script>
+</body>
+</html>
